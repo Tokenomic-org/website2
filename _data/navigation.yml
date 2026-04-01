@@ -1,30 +1,27 @@
- - text: Home
-   url: "/"
+ - text: Artists
+   url: "/artists.html"
 
- - text: About
-   url: "/about/"
-   dropdown:
-    - text: "Contact"
-      url: "/contact/"
+ - text: Collections
+   url: "#"
 
  - text: Events
-   url: "https://lu.ma/tokenomic"
+   url: "https://lu.ma/generatedart"
+
+ - text: About
+   url: "/about.html"
+   dropdown:
+    - text: "About us"
+      url: "/about.html"
+    - text: "The Team"
+      url: "/team.html"
+    - text: "Contact"
+      url: "contact.html"
+
 
  - text: Services
-   url: "/services/"
-
- - text: Training
-   url: "/training/"
-
- - text: Learn
-   url: "/learn/"
+   url: "https://expo.generatedart.com/services/"
    dropdown:
-    - text: "Articles"
-      url: "/learn/"
-    - text: "Authors"
-      url: "/learn-authors/"
-    - text: "Glossary"
-      url: "/learn-glossary/"
-
- - text: Pricing
-   url: "/pricing/"
+    - text: "Exhibitions"
+      url: "https://expo.generatedart.com/"
+    - text: "Decoration"
+      url: "https://deco.generatedart.com/"

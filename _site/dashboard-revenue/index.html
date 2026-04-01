@@ -287,19 +287,7 @@
 
     <div class="row clearfix" style="margin-top:20px;">
         <div class="col-lg-8 col-md-7 col-sm-12" style="margin-bottom:20px;">
-            <div class="dash-card">
-                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
-                    <h4 style="margin:0;">Revenue Trend</h4>
-                    <div style="display:flex;gap:4px;">
-                        <button class="dash-btn" :class="chartRange==='1W'?'dash-btn-primary':'dash-btn-outline'" style="padding:4px 10px;font-size:0.75rem;" @click="chartRange='1W';updateChart()">1W</button>
-                        <button class="dash-btn" :class="chartRange==='1M'?'dash-btn-primary':'dash-btn-outline'" style="padding:4px 10px;font-size:0.75rem;" @click="chartRange='1M';updateChart()">1M</button>
-                        <button class="dash-btn" :class="chartRange==='3M'?'dash-btn-primary':'dash-btn-outline'" style="padding:4px 10px;font-size:0.75rem;" @click="chartRange='3M';updateChart()">3M</button>
-                        <button class="dash-btn" :class="chartRange==='YTD'?'dash-btn-primary':'dash-btn-outline'" style="padding:4px 10px;font-size:0.75rem;" @click="chartRange='YTD';updateChart()">YTD</button>
-                        <button class="dash-btn" :class="chartRange==='ALL'?'dash-btn-primary':'dash-btn-outline'" style="padding:4px 10px;font-size:0.75rem;" @click="chartRange='ALL';updateChart()">ALL</button>
-                    </div>
-                </div>
-                <canvas id="revenueTrendChart" height="200"></canvas>
-            </div>
+            <div class="dash-card"><h4>Revenue Trend</h4><canvas id="revenueTrendChart" height="200"></canvas></div>
         </div>
         <div class="col-lg-4 col-md-5 col-sm-12" style="margin-bottom:20px;">
             <div class="dash-card"><h4>Revenue Sources</h4><canvas id="revenueSourceChart" height="200"></canvas></div>
@@ -331,35 +319,24 @@
     </div>
 
     <div class="dash-card">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
-            <h4 style="margin:0;">Transaction History</h4>
-            <button class="dash-btn dash-btn-outline" style="padding:6px 14px;font-size:0.8rem;" @click="exportCSV()">
-                <span style="margin-right:4px;">&#8681;</span> Export CSV
-            </button>
-        </div>
-        <div style="overflow-x:auto;">
+        <h4>Transaction History</h4>
         <table class="dash-table">
             <thead><tr><th>TX Hash</th><th>Description</th><th>Gross</th><th>Your Share</th><th>Treasury</th><th>Rewards</th><th>Status</th><th>Date</th></tr></thead>
             <tbody>
                 <template x-for="tx in transactions" :key="tx.id">
-                    <tr style="transition:background 0.2s;" onmouseover="this.style.background='#f0f4f8'" onmouseout="this.style.background=''">
-                        <td><a :href="'https://basescan.org/tx/'+tx.tx_hash" target="_blank" style="font-family:monospace;font-size:0.75rem;color:#ff6000;text-decoration:none;" x-text="tx.tx_hash.substring(0,10)+'...'"></a></td>
+                    <tr>
+                        <td><a :href="'https://basescan.org/tx/'+tx.tx_hash" target="_blank" style="font-family:monospace;font-size:0.75rem;color:#ff6000;" x-text="tx.tx_hash.substring(0,10)+'...'"></a></td>
                         <td x-text="tx.description"></td>
                         <td><strong x-text="'$'+tx.amount_usdc"></strong></td>
                         <td style="color:#00a651;" x-text="'$'+(parseFloat(tx.amount_usdc)*0.9).toFixed(2)"></td>
                         <td style="color:#ff6000;font-size:0.85rem;" x-text="'$'+(parseFloat(tx.amount_usdc)*0.05).toFixed(2)"></td>
                         <td style="color:#1976d2;font-size:0.85rem;" x-text="'$'+(parseFloat(tx.amount_usdc)*0.05).toFixed(2)"></td>
-                        <td>
-                            <span style="display:inline-block;padding:3px 10px;border-radius:20px;font-size:0.75rem;font-weight:600;"
-                                :style="tx.status==='confirmed'?'background:#e8f5e9;color:#2e7d32':tx.status==='pending'?'background:#fff3e0;color:#ef6c00':'background:#fce4ec;color:#c62828'"
-                                x-text="tx.status"></span>
-                        </td>
+                        <td><span class="dash-badge dash-badge-success" x-text="tx.status"></span></td>
                         <td style="font-size:0.85rem;" x-text="new Date(tx.created_at).toLocaleDateString()"></td>
                     </tr>
                 </template>
             </tbody>
         </table>
-        </div>
     </div>
 </div>
 
@@ -367,14 +344,6 @@
 function revenuePage() {
     return {
         transactions:[],totalRevenue:'0.00',monthlyRevenue:'0.00',balance:'0.00',txCount:0,
-        chartRange:'ALL',trendChart:null,sourceChart:null,
-        chartData:{
-            '1W':{labels:['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],gross:[180,210,95,320,150,0,285],share:[162,189,86,288,135,0,257]},
-            '1M':{labels:['Week 1','Week 2','Week 3','Week 4'],gross:[680,920,1050,1240],share:[612,828,945,1116]},
-            '3M':{labels:['Apr','May','Jun'],gross:[720,890,1240],share:[648,801,1116]},
-            'YTD':{labels:['Jan','Feb','Mar','Apr','May','Jun'],gross:[320,480,560,720,890,1240],share:[288,432,504,648,801,1116]},
-            'ALL':{labels:['Q3 2025','Q4 2025','Jan','Feb','Mar','Apr','May','Jun'],gross:[120,240,320,480,560,720,890,1240],share:[108,216,288,432,504,648,801,1116]}
-        },
         async init() {
             this.transactions=await TokenomicSupabase.getRevenue();
             const arr=Array.isArray(this.transactions)?this.transactions:[];
@@ -383,38 +352,11 @@ function revenuePage() {
             if(TokenomicWallet.account) this.balance=await TokenomicWallet.getUSDCBalance();
             this.renderCharts();
         },
-        updateChart() {
-            if(this.trendChart) this.trendChart.destroy();
-            const d=this.chartData[this.chartRange];
-            const t=document.getElementById('revenueTrendChart');
-            if(!t) return;
-            const ctx=t.getContext('2d');
-            const gradient=ctx.createLinearGradient(0,0,0,300);
-            gradient.addColorStop(0,'rgba(255,96,0,0.25)');
-            gradient.addColorStop(1,'rgba(255,96,0,0.02)');
-            this.trendChart=new Chart(t,{type:'line',data:{labels:d.labels,datasets:[
-                {label:'Gross Revenue',data:d.gross,borderColor:'#ff6000',backgroundColor:gradient,fill:true,tension:0.4,borderWidth:2,pointBackgroundColor:'#ff6000',pointRadius:4,pointHoverRadius:6},
-                {label:'Your Share (90%)',data:d.share,borderColor:'#00a651',borderDash:[5,5],tension:0.4,borderWidth:2,pointRadius:0}
-            ]},options:{responsive:true,interaction:{intersect:false,mode:'index'},plugins:{legend:{labels:{color:'#5a8299',usePointStyle:true}},tooltip:{backgroundColor:'#001f29',titleColor:'#fff',bodyColor:'#fff',padding:12,cornerRadius:8,displayColors:true}},scales:{y:{ticks:{color:'#5a8299',callback:function(v){return '$'+v}},grid:{color:'rgba(0,0,0,0.05)'}},x:{ticks:{color:'#5a8299'},grid:{display:false}}}}});
-        },
         renderCharts() {
-            this.updateChart();
-            if(this.sourceChart) this.sourceChart.destroy();
+            const t=document.getElementById('revenueTrendChart');
+            if(t) new Chart(t,{type:'line',data:{labels:['Jan','Feb','Mar','Apr','May','Jun'],datasets:[{label:'Gross Revenue',data:[320,480,560,720,890,1240],borderColor:'#ff6000',backgroundColor:'rgba(255,96,0,0.1)',fill:true,tension:0.4},{label:'Your Share (90%)',data:[288,432,504,648,801,1116],borderColor:'#00a651',borderDash:[5,5],tension:0.4}]},options:{responsive:true,plugins:{legend:{labels:{color:'#5a8299'}}},scales:{y:{ticks:{color:'#5a8299'},grid:{color:'rgba(0,0,0,0.05)'}},x:{ticks:{color:'#5a8299'},grid:{display:false}}}}});
             const s=document.getElementById('revenueSourceChart');
-            if(s) this.sourceChart=new Chart(s,{type:'doughnut',data:{labels:['Courses','Consultations','Events','Sponsorships'],datasets:[{data:[1450,875,350,1750],backgroundColor:['#ff6000','#00a651','#1976d2','#ff8f00'],borderWidth:0,hoverOffset:8}]},options:{responsive:true,cutout:'65%',plugins:{legend:{position:'bottom',labels:{color:'#5a8299',padding:12,usePointStyle:true}}}}});
-        },
-        exportCSV() {
-            const arr=Array.isArray(this.transactions)?this.transactions:[];
-            if(!arr.length){alert('No transactions to export.');return;}
-            let csv='TX Hash,Description,Gross (USDC),Your Share,Treasury,Rewards,Status,Date\n';
-            arr.forEach(tx=>{
-                const gross=parseFloat(tx.amount_usdc||0);
-                csv+=`${tx.tx_hash},${tx.description},${gross},${(gross*0.9).toFixed(2)},${(gross*0.05).toFixed(2)},${(gross*0.05).toFixed(2)},${tx.status},${new Date(tx.created_at).toLocaleDateString()}\n`;
-            });
-            const blob=new Blob([csv],{type:'text/csv'});
-            const url=URL.createObjectURL(blob);
-            const a=document.createElement('a');a.href=url;a.download='tokenomic-revenue-'+new Date().toISOString().split('T')[0]+'.csv';
-            document.body.appendChild(a);a.click();document.body.removeChild(a);URL.revokeObjectURL(url);
+            if(s) new Chart(s,{type:'doughnut',data:{labels:['Courses','Consultations','Events','Sponsorships'],datasets:[{data:[1450,875,350,1750],backgroundColor:['#ff6000','#00a651','#1976d2','#ff8f00'],borderWidth:0}]},options:{responsive:true,plugins:{legend:{position:'bottom',labels:{color:'#5a8299',padding:12}}}}});
         }
     };
 }
@@ -471,10 +413,10 @@ function revenuePage() {
                         <div class="widget-content">
                             
                             <div class="news-post">
-                                
+                            	
                                 <div class="post-thumb">
                                     <a href="/yield-farming-strategies">
-                                        <img src="/assets/images/resource/blog-3.webp" alt="Advanced Yield Farming Strategies for 2026"/>
+                                    	<img src="/assets/images/resource/blog-3.webp" alt="Advanced Yield Farming Strategies for 2026"/>
                                     </a>
                                 </div>
                                 
@@ -482,10 +424,10 @@ function revenuePage() {
                             </div>
                             
                             <div class="news-post">
-                                
+                            	
                                 <div class="post-thumb">
                                     <a href="/smart-contract-security-basics">
-                                        <img src="/assets/images/resource/blog-2.webp" alt="Smart Contract Security: Essential Best Practices"/>
+                                    	<img src="/assets/images/resource/blog-2.webp" alt="Smart Contract Security: Essential Best Practices"/>
                                     </a>
                                 </div>
                                 
@@ -493,10 +435,10 @@ function revenuePage() {
                             </div>
                             
                             <div class="news-post">
-                                
+                            	
                                 <div class="post-thumb">
                                     <a href="/understanding-defi-tokenomics">
-                                        <img src="/assets/images/resource/blog-1.webp" alt="Understanding DeFi Tokenomics: A Comprehensive Guide"/>
+                                    	<img src="/assets/images/resource/blog-1.webp" alt="Understanding DeFi Tokenomics: A Comprehensive Guide"/>
                                     </a>
                                 </div>
                                 
